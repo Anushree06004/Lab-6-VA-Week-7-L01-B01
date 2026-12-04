@@ -36,10 +36,10 @@ The exercises demonstrate how security professionals identify exposed services, 
 Nmap was used to identify open ports and services on the target systems.
 
 Example command:
+<img width="852" height="361" alt="ifconfig" src="https://github.com/user-attachments/assets/a88fe758-cbd7-45c1-baa7-7ef25039444c" />
 
-```bash
-nmap -p 8000 localhost
-```
+
+
 
 This scan identified port 8000/TCP as open.
 
