@@ -2,282 +2,247 @@
 
 ## Overview
 
-This repository contains practical exercises and findings from Lab 6: Vulnerability Assessment. The lab focuses on network reconnaissance, port scanning, packet analysis, operating system fingerprinting, and vulnerability identification using cybersecurity tools.
-
-The exercises demonstrate how security professionals identify exposed services, analyse network traffic, detect potential vulnerabilities, and recommend remediation measures.
-
-## Objectives
-
-- Perform network reconnaissance and port scanning.
-- Identify open, closed, and filtered ports.
-- Understand service and version detection.
-- Conduct SYN scanning using Metasploit.
-- Analyse network packets using Wireshark.
-- Identify operating systems using TTL fingerprinting.
-- Analyse vulnerabilities using Nessus.
-- Evaluate security risks and recommend remediation.
-
-## Tools Used
-
-| Tool | Purpose |
-|---|---|
-| Nmap | Network discovery, port scanning, service detection and OS fingerprinting |
-| Metasploit Framework | Network scanning using auxiliary modules |
-| Wireshark | Packet capture and network traffic analysis |
-| Nessus | Vulnerability scanning and assessment |
-| Kali Linux | Penetration testing and security assessment environment |
+This repository contains the practical work completed for Lab 6: Vulnerability Assessment. The lab focuses on network scanning, service detection, packet analysis, OS fingerprinting and vulnerability assessment using Nmap, Metasploit, Wireshark and Nessus.
 
 ---
 
 # Lab A – Nmap Scanning
 
-## 1. Port Scanning
+## 1. Localhost Port Scanning
 
-Nmap was used to identify open ports and services on the target systems.
+<img width="885" height="237" alt="Screenshot 2026-12-04 170057" src="https://github.com/user-attachments/assets/31e7318c-a173-4625-90bb-40cb299c1c79" />
+<img width="673" height="643" alt="Screenshot 2026-12-04 165621" src="https://github.com/user-attachments/assets/c5e2b893-ec65-4313-bd2f-59920d705079" />
 
-Example command:
-<img width="852" height="361" alt="ifconfig" src="https://github.com/user-attachments/assets/a88fe758-cbd7-45c1-baa7-7ef25039444c" />
+### Explanation
 
+The command `nmap -p 8000 localhost` was used to scan port 8000 on localhost. The result showed that port 8000/TCP was open and identified as HTTP-alt.
 
+The `-sV` option was used for service and version detection, identifying SimpleHTTPServer 0.6 running on Python 3.14.7.
 
+The `-v` option provides additional scan progress, timing and diagnostic information, while `-sT` performs a TCP connect scan using the full TCP connection handshake.
 
-This scan identified port 8000/TCP as open.
+### Interpretation
 
-## 2. Service Version Detection
+The port state remained open across the different scans.
 
-```bash
-nmap -p 8000 -sV localhost
-```
-
-Service detection identified a Python SimpleHTTPServer service on port 8000.
-
-## 3. Verbose Scanning
-
-```bash
-nmap -p 8000 -v localhost
-```
-
-Verbose mode provides additional information about scan progress, timing and diagnostic output.
-
-## 4. TCP Connect Scan
-
-```bash
-nmap -p 8000 -sT localhost
-```
-
-A TCP connect scan performs a full TCP connection handshake to determine port accessibility.
-
-## Findings
-
-- Port 8000/TCP was accessible on localhost.
-- Service detection provided additional service information.
-- Different scan techniques produced different levels of diagnostic detail.
-- External scans showed open and filtered ports depending on the target and firewall behaviour.
+- `-sV` provides service and version information.
+- `-v` displays additional scanning details.
+- `-sT` performs a full TCP connection scan.
 
 ---
 
-# Lab B – Metasploit Port Scanning
+## 2. Scanning an External Host
 
-The Metasploit Framework was used to perform a SYN port scan using an auxiliary scanner module.
+<img width="885" height="237" alt="Screenshot 2026-12-04 170057" src="https://github.com/user-attachments/assets/85265969-29cb-4b0d-a71a-8ea17dbf513b" />
+<img width="891" height="436" alt="Screenshot 2026-12-04 170230" src="https://github.com/user-attachments/assets/56175962-d5d1-4fab-b0f6-737d2567cce3" />
 
-Module:
+### Explanation
 
-```text
-auxiliary/scanner/portscan/syn
-```
+The target `103.148.105.96` was scanned using Nmap.
 
-## Configuration
+Scanning ports 1–100 identified ports 80/TCP (HTTP) and 81/TCP (hosts2-ns) as open, while the remaining ports were filtered.
+
+Scanning ports 1–1000 showed all 1000 ports as filtered.
+
+The command `nmap -p 1-100 -A 103.148.105.96` was also used. The `-A` option enables OS detection, service version detection, script scanning and traceroute.
+
+### Interpretation
+
+Filtered ports indicate that probes did not receive responses that allowed Nmap to determine whether the ports were open or closed. This may occur due to firewall filtering.
+
+---
+
+# Lab B – Metasploit SYN Port Scan
+
+
+### Explanation
+
+Metasploit was used to perform a SYN scan through the auxiliary module:
+
+<img width="1300" height="757" alt="Screenshot 2026-12-04 210953" src="https://github.com/user-attachments/assets/07e3703a-e47b-4185-8829-ad1853b97558" />
+<img width="1309" height="295" alt="Screenshot 2026-12-04 211021" src="https://github.com/user-attachments/assets/f1cc9efb-94bd-4f82-ba1c-ceaf29f5807b" />
+
 
 The scanner was configured with:
 
-- RHOSTS: Authorized lab target
+- RHOSTS: 103.148.105.96
 - PORTS: 8000
 - THREADS: 20
 
-The scan did not report port 8000 as open.
+The scan did not display a TCP OPEN result for port 8000.
 
-## Interpretation
+### Interpretation
 
-The absence of an open-port result indicates that the port was not confirmed as open by this scan. It may be closed or filtered by firewall rules.
+Since no open-port result was displayed, port 8000 was not confirmed as open by this scan. It may be closed or filtered by a firewall.
 
-A separate Nmap scan can help distinguish between these conditions.
+A corresponding Nmap scan can help determine whether the port is closed or filtered.
 
----
+<img width="1296" height="295" alt="Screenshot 2026-12-04 211050" src="https://github.com/user-attachments/assets/a0b0a177-1fe8-41b0-9dad-cc0bfffef8d2" />
 
-# Lab C – Network Traffic Analysis
 
-## Question 1: ICMP Packet Analysis
+# Lab C – Network Analysis and Vulnerability Assessment
+
+## Question 1 – Analyse packet1.pcap
+
+<img width="1299" height="465" alt="Screenshot 2026-12-04 212217" src="https://github.com/user-attachments/assets/ef7af3f4-70e0-4bf4-aedd-bf77a8e4909d" />
+
+### Explanation
 
 Wireshark was used to analyse `packet1.pcap`.
 
-Display filters:
+The filters `icmp` and `icmp && data` were applied to isolate ICMP Echo traffic and examine packet data.
 
-```text
-icmp
-```
+The Base64 string was reconstructed and decoded to reveal the flag.
 
-```text
-icmp && data
-```
+### Result
+<img width="1309" height="145" alt="Screenshot 2026-12-04 212241" src="https://github.com/user-attachments/assets/e1988919-eb3f-4571-adf5-986981533bb6" />
 
-The ICMP traffic was examined to identify encoded information within packet data.
 
-A Base64-encoded string was reconstructed and decoded.
-
-Result:
-
-```text
-SUCTF2023{ai_is_cool}
-```
-
-## Question 2: TCP and FTP Traffic Analysis
-
-The file `packet2.pcap` was analysed to identify suspicious or unusual network communications.
-
-The TCP stream was examined using:
-
-```text
-tcp.stream eq 2
-```
-
-Analysis of the FTP-related traffic revealed a URL containing encoded or hidden information.
-
-The retrieved information was subsequently analysed to identify the exercise result.
-
-## Question 3: Nmap Output Interpretation
-
-The provided Nmap output contained several exposed services.
-
-| Port | Service | Potential Security Concern |
-|---|---|---|
-| 21/TCP | FTP | Weak authentication, insecure file transfers and outdated service vulnerabilities |
-| 22/TCP | SSH | Weak credentials and outdated cryptographic configurations |
-| 80/TCP | HTTP | Web application vulnerabilities and information disclosure |
-| 139/TCP | NetBIOS | Information exposure and legacy SMB-related risks |
-| 445/TCP | SMB | SMB vulnerabilities, unauthorized access and lateral movement |
-
-### Potential Vulnerabilities
-
-- **vsftpd 2.3.4:** Associated with a historical backdoor vulnerability.
-- **OpenSSH 5.3p1:** Outdated software with historical security concerns.
-- **Apache 2.2.8:** End-of-life software with multiple historical vulnerabilities.
-- **Windows 7 SP1:** Unsupported operating system with significant security risks if unpatched.
-
-### Highest Risk
-
-SMB on port 445 was identified as a significant risk because vulnerable implementations may allow remote exploitation and privilege escalation.
-
-The risk depends on the actual software configuration, patch status and network exposure.
-
-### Attack Path Overview
-
-1. Reconnaissance and service discovery.
-2. Enumeration of exposed services.
-3. Identification of outdated software and misconfigurations.
-4. Vulnerability validation in an authorized environment.
-5. Potential privilege escalation or lateral movement if exploitation succeeds.
-
-### Recommended Remediation
-
-- Upgrade unsupported operating systems.
-- Patch vulnerable services.
-- Disable unnecessary services.
-- Restrict access to SMB and other sensitive ports.
-- Implement network segmentation.
-- Apply firewall rules.
-- Enforce strong authentication.
+`SUCTF2023{ai_is_cool}`
 
 ---
 
-# OS Fingerprinting – TTL Analysis
+## Question 2 – Analyse packet2.pcap
 
-Time To Live (TTL) values were analysed to estimate the operating system of different hosts.
+<img width="1294" height="607" alt="Screenshot 2026-12-04 212349" src="https://github.com/user-attachments/assets/f3d243c8-c054-4f69-ac12-51ba63b378e7" />
 
-| Observed TTL | Possible Operating System / Device |
-|---|---|
-| 64 | Linux / Unix-like |
-| 128 | Windows |
-| 255 | Network devices such as routers |
 
-## Interpretation
+### Explanation
 
-- TTL 64 was observed in ICMP responses from localhost.
-- TTL 255 was observed in network traffic between devices.
-- TTL 128 was observed in responses from a Windows host.
+The second packet capture was analysed by examining non-ICMP traffic and filtering using `tcp.stream eq 2`.
 
-TTL fingerprinting is a heuristic technique and cannot definitively identify an operating system.
+The FTP-related traffic and TCP stream revealed the URL:
+<img width="1330" height="172" alt="Screenshot 2026-12-04 220911" src="https://github.com/user-attachments/assets/596ffece-1c7c-45f7-9dc4-a095f99e9a34" />
 
-Firewalls, routing, NAT devices and manual configuration may affect TTL values.
 
----
+https://tinyurl.com/yr5zprz4
 
-# Nessus Vulnerability Analysis
+The information retrieved from the URL was decoded using the character mapping provided in the report.
 
-## Ghostcat – CVE-2020-1938
+### Result
+<img width="1186" height="613" alt="Screenshot 2026-12-04 221030" src="https://github.com/user-attachments/assets/530e963e-ddc1-4d93-a039-e16b9e520f14" />
 
-The Nessus scan identified a critical vulnerability associated with the Apache Tomcat AJP Connector.
-
-| Attribute | Finding |
-|---|---|
-| Vulnerability | Apache Tomcat AJP Connector Request Injection (Ghostcat) |
-| CVE | CVE-2020-1938 |
-| Severity | Critical |
-| CVSS v3.0 | 9.8 |
-| Affected Port | 8009/TCP |
-| Protocol | TCP |
-| Vulnerability Type | File Read / Inclusion |
-| Exploit Availability | Public exploits available |
-
-## Description
-
-Ghostcat is a vulnerability affecting Apache Tomcat's AJP Connector.
-
-Under vulnerable configurations, an attacker may exploit the AJP interface to access sensitive files. Depending on the application configuration and conditions, the vulnerability may also contribute to remote code execution.
-
-## Potential Impact
-
-- Unauthorized access to sensitive files.
-- Exposure of application configuration.
-- Disclosure of credentials and confidential information.
-- Potential compromise of application security.
-
-## Remediation
-
-- Upgrade Apache Tomcat to a supported and patched version.
-- Disable the AJP Connector if it is not required.
-- Restrict AJP access to trusted hosts.
-- Review server configuration and permissions.
-- Monitor suspicious traffic targeting AJP services.
+**Flag: EXMACHIMCAXA**
 
 ---
 
-# Key Findings
+## Question 3 – Interpret Nmap Output
 
-| Finding | Risk | Recommended Action |
-|---|---|---|
-| Exposed network ports | Increased attack surface | Restrict unnecessary ports |
-| Outdated FTP service | Potential backdoor and exploitation risk | Upgrade or disable FTP |
-| Legacy SSH service | Weak authentication and cryptographic risks | Upgrade and enforce secure authentication |
-| Outdated HTTP server | Historical vulnerabilities | Upgrade Apache |
-| SMB exposure | Remote exploitation and lateral movement | Patch, restrict and segment SMB |
-| Ghostcat vulnerability | Critical file disclosure risk | Patch Tomcat and restrict AJP |
+
+### Explanation
+
+The Nmap output identified the following open services:
+<img width="1132" height="301" alt="Screenshot 2026-12-04 221120" src="https://github.com/user-attachments/assets/fb7cb8df-7390-413b-9515-b99419620e10" />
+
+
+### 1. What can an attacker do with each port?
+
+- **21/TCP:** Brute-force attempts, file access and exploitation of vulnerable FTP software.
+- **22/TCP:** Credential brute-forcing and unauthorized remote shell access.
+- **80/TCP:** Web directory discovery and web application vulnerability exploitation.
+- **139/TCP:** NetBIOS enumeration and information gathering.
+- **445/TCP:** SMB enumeration, relay attacks and exploitation of SMB vulnerabilities.
+
+### 2. What vulnerabilities are likely present based on the version?
+
+- **vsftpd 2.3.4:** Associated with a historical backdoor.
+- **OpenSSH 5.3p1:** Historical vulnerabilities and weak credential or cryptographic configurations.
+- **Apache 2.2.8:** End-of-life software with historical vulnerabilities.
+- **Windows 7 SP1:** Unsupported operating system with potential SMB-related vulnerabilities.
+
+###  Which one is the highest risk and why?
+
+445/tcp (SMB on Windows 7 SP1):In windows-based systems, the SMB (port 445) port would
+be considered the most risky port to exploit as there exist vulnerabilities such as eternalblue
+which give unauthenticated remote code execution with SYSTEM rights just as the 21/tcp
+(vsftpd 2.3.4) does in metasploitable.
+
+### 4. What attack path can be built from this?
+
+1. Reconnaissance and identification of open services.
+2. Enumeration of SMB shares, users, web directories and FTP access.
+3. Identification of vulnerable software and misconfigurations.
+4. Potential privilege escalation through operating system vulnerabilities.
+
+### 5. What should be the remediation?
+
+-Upgrade & Patch Everything: Upgrade or remove Windows 7 SP1 from use and install current OS and patch it and upgrade vsftpd, OpenSSH, and Apache to supported versions.
+- Disable Unneeded Services:: If SFTP/SCP via SSH (22) can substitute FTP (21), then turn off FTP (21). Also disable any SMBv1 or unnecessary NetBIOS/SMB services.
+- Network Segmentation & Firewalling: Limit access for ports 445, 139, 22, and 21 only to management and client computers.
 
 ---
 
-# Conclusion
+## Question 4 – OS Fingerprinting Using TTL
 
-This lab demonstrated the importance of network reconnaissance, vulnerability identification and security assessment.
+### Image 1 – TTL 64
 
-Nmap and Metasploit were used to examine exposed services, while Wireshark enabled detailed analysis of network traffic and encoded information. TTL analysis provided preliminary operating system identification, and Nessus highlighted critical vulnerabilities such as Ghostcat.
+<img width="1149" height="415" alt="Screenshot 2026-12-04 221454" src="https://github.com/user-attachments/assets/e15ed6af-6287-4258-a7a2-2891fac9749e" />
 
-The findings demonstrate that outdated services, unnecessary open ports and insecure configurations can increase an organization's attack surface.
+### Explanation
 
-Effective remediation includes regular patching, service hardening, network segmentation, access control and continuous vulnerability assessment.
+Five ICMP Echo replies from localhost showed TTL values of 64.
 
-## Disclaimer
+A default TTL of 64 is commonly associated with Linux or Unix-like operating systems.
 
-This repository is intended for educational and authorized cybersecurity testing purposes only. All scanning and vulnerability assessment activities should be conducted within systems and networks for which explicit permission has been obtained.
+**Interpretation:** The TTL value suggests a Linux/Unix-like host.
 
-## Author
+### Image 2 – TTL 255
 
-Cybersecurity Lab – Vulnerability Assessment
+<img width="987" height="673" alt="Screenshot 2026-12-04 221613" src="https://github.com/user-attachments/assets/03c4eae5-1d8a-474f-8df5-55dec818526a" />
+
+### Explanation
+
+The packet capture showed ICMP communication between 10.1.4.100 and 10.1.4.4, with an IPv4 TTL value of 255.
+
+TTL 255 may indicate a network device such as a Cisco router or Layer-3 switch.
+
+**Interpretation:** The TTL value suggests a network device.
+
+### Image 3 – TTL 128
+
+<img width="1131" height="265" alt="Screenshot 2026-12-04 221650" src="https://github.com/user-attachments/assets/31bb099c-da6a-4058-a31b-f91128f5c105" />
+
+### Explanation
+
+Five ICMP Echo replies from 192.168.122.239 consistently showed TTL 128.
+
+A default TTL of 128 is commonly associated with Windows operating systems.
+
+**Interpretation:** The TTL value suggests a Windows host.
+
+### TTL Summary
+
+
+
+---
+
+## Question 5 – Nessus Vulnerability Analysis
+
+<img width="1048" height="310" alt="Screenshot 2026-12-04 221736" src="https://github.com/user-attachments/assets/d1eff70e-3fc8-4a70-9b5b-6d4646bdf03a" />
+
+### Explanation
+
+The Nessus file `Network_Scan.nessus` was analysed, focusing on the critical vulnerability named Apache Tomcat AJP Connector Request Injection, also known as Ghostcat.
+
+. What is the affected Port number
+8009 on target host 192.168.232.139
+<img width="685" height="159" alt="Screenshot 2026-12-04 221755" src="https://github.com/user-attachments/assets/47e13aec-45e0-4afd-bc71-8baa6a380326" />
+
+2. What is the Affected protocol
+TCP (tcp)
+
+3. What is the CVSS Score of vulnerability found
+CVSS v3.0 Base Score: 9.8
+<img width="559" height="505" alt="Screenshot 2026-12-04 221826" src="https://github.com/user-attachments/assets/ea4333d8-4655-4b8b-9560-28ba09eefffb" />
+
+4. Can you find any exploit related to this vulnerability?
+Yes .Nessus marks Exploit Available: true and Exploit Ease: Exploits are available.
+There is public PoC code for scripts and modules, Ghostcat Metasploit module, and LFI
+PoC scripts written in Python for CNVD-2020-10487/CVE-2020-1938) which exploit this
+bug in AJP connector in order to read files or gain code execution based on specific
+configurations.
+
+<img width="1134" height="339" alt="Screenshot 2026-12-04 221852" src="https://github.com/user-attachments/assets/a97ac0e7-c080-4b22-82ca-6915573eec0f" />
+
+5. Find CVE for this vulnerability.
+CVE-2020-1938
